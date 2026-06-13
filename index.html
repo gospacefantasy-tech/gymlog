@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#7F77DD">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GymLog">
+<link rel="manifest" href="manifest.json">
+<title>GymLog</title>
+<style>
+:root {
+  --bg1:#0d0d1a; --bg2:#161627; --bg3:#1e1e35;
+  --accent:#7F77DD; --accent2:#534AB7;
+  --green:#1D9E75; --red:#E24B4A; --amber:#EF9F27;
+  --text:#e8e8f0; --muted:#9090a8; --border:#2a2a45;
+  --zone-warm:#4FC3F7; --zone-fat:#81C784; --zone-aero:#FFD54F;
+  --zone-ana:#FF8A65; --zone-max:#E24B4A;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg1);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%;max-width:430px;margin:0 auto;position:relative}
+
+/* NAV */
+nav{display:flex;background:var(--bg2);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:none;color:var(--muted);padding:10px 0 6px;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:color .2s}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.active{color:var(--accent)}
+
+/* SCREENS */
+.screen{display:none;flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.screen.active{display:block}
+
+/* CARDS */
+.card{background:var(--bg2);border-radius:16px;padding:16px;margin-bottom:12px}
+.card-sm{background:var(--bg3);border-radius:12px;padding:12px;margin-bottom:8px}
+
+/* TYPOGRAPHY */
+h1{font-size:26px;font-weight:800;color:var(--accent);margin-bottom:16px}
+h2{font-size:18px;font-weight:700;margin-bottom:12px}
+h3{font-size:15px;font-weight:600;margin-bottom:8px}
+.muted{color:var(--muted);font-size:13px}
+.label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:10px;padding:12px 20px;font-size:15px;font-weight:600;cursor:pointer;transition:opacity .15s;width:100%}
+.btn:active{opacity:.75}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-green{background:var(--green);color:#fff}
+.btn-red{background:var(--red);color:#fff}
+.btn-ghost{background:var(--bg3);color:var(--text)}
+.btn-sm{padding:7px 14px;font-size:13px;border-radius:20px;width:auto}
+
+/* INPUTS */
+.input-group{margin-bottom:12px}
+.input-group label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+input,select,textarea{background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font-size:15px;width:100%;outline:none;-webkit-appearance:none}
+input:focus,select:focus{border-color:var(--accent)}
+select option{background:var(--bg2)}
+.row-inputs{display:flex;gap:8px}
+.row-inputs .input-group{flex:1}
+
+/* CHIPS */
+.chip{display:inline-block;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;background:var(--bg3);color:var(--muted);cursor:pointer;border:1px solid transparent;white-space:nowrap}
+.chip.active{background:var(--accent);color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+
+/* BADGE */
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.badge-accent{background:rgba(127,119,221,.15);color:var(--accent)}
+.badge-green{background:rgba(29,158,117,.15);color:var(--green)}
+
+/* HEART RATE */
+.hr-wrap{display:flex;align-items:center;gap:20px}
+.hr-ring-wrap{position:relative;width:110px;height:110px;flex-shrink:0}
+.hr-ring-wrap svg{width:110px;height:110px}
+.hr-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.hr-bpm{font-size:28px;font-weight:800;line-height:1}
+.hr-unit{font-size:11px;color:var(--muted)}
+.zone-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;margin-top:4px}
+
+/* TIMER */
+.timer-display{font-size:40px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.timer-display.running{color:var(--green)}
+.timer-presets{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+
+/* SET TABLE */
+.set-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)}
+.set-row:last-child{border-bottom:none}
+.set-num{width:32px;font-size:13px;color:var(--muted);text-align:center}
+.set-info{flex:1;font-size:14px}
+.set-1rm{font-size:12px;color:var(--green)}
+.set-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:4px}
+
+/* EXERCISE ITEM */
+.ex-item{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg2);border-radius:12px;margin-bottom:8px}
+.ex-item .ex-info{flex:1;min-width:0}
+.ex-item .ex-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex-item .ex-cat{font-size:12px;color:var(--muted)}
+
+/* ANIMATION CANVAS */
+.anim-canvas{flex-shrink:0}
+
+/* PROGRESS BAR */
+.progress{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;margin-top:4px}
+.progress-fill{height:100%;background:var(--accent);border-radius:3px;transition:width .4s}
+
+/* CHART BARS */
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:90px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:100%;background:var(--accent);border-radius:4px 4px 0 0;min-height:4px;transition:height .4s}
+.bar-label{font-size:10px;color:var(--muted)}
+
+/* MODAL / BOTTOM SHEET */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100}
+.overlay.show{display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg2);border-radius:20px 20px 0 0;width:100%;max-width:430px;padding:20px 16px calc(24px + env(safe-area-inset-bottom));max-height:85vh;overflow-y:auto}
+.sheet-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px}
+
+/* RECORD BANNER */
+#record-banner{display:none;position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:200;background:var(--amber);color:#1a1a00;padding:10px 20px;border-radius:12px;font-weight:700;font-size:15px;box-shadow:0 4px 20px rgba(0,0,0,.4);cursor:pointer;white-space:nowrap}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:12px 0}
+
+/* WORKOUT EXERCISE BLOCK */
+.workout-ex{background:var(--bg2);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.workout-ex-header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.workout-ex-body{padding:12px 16px}
+.remove-ex{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;margin-left:auto}
+
+/* ZONE LEGEND */
+.zone-legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.zone-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.zone-item{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
+
+/* SEARCH */
+.search-wrap{position:relative;margin-bottom:12px}
+.search-wrap input{padding-left:36px}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- SCREENS -->
+  <div class="screen active" id="screen-home"></div>
+  <div class="screen" id="screen-workout"></div>
+  <div class="screen" id="screen-exercises"></div>
+  <div class="screen" id="screen-stats"></div>
+  <div class="screen" id="screen-profile"></div>
+
+  <!-- BOTTOM NAV -->
+  <nav>
+    <button class="active" onclick="showScreen('home')">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      홈
+    </button>
+    <button onclick="showScreen('workout')">
+      <svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+      운동
+    </button>
+    <button onclick="showScreen('exercises')">
+      <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      운동DB
+    </button>
+    <button onclick="showScreen('stats')">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      통계
+    </button>
+    <button onclick="showScreen('profile')">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      프로필
+    </button>
+  </nav>
+</div>
+
+<!-- OVERLAYS -->
+<div class="overlay" id="overlay-routine" onclick="closeOverlay('routine')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <h2>루틴 선택</h2>
+    <div id="routine-list"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay-add-ex" onclick="closeOverlay('add-ex')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <h2>운동 추가</h2>
+    <div class="input-group"><label>운동 이름</label><input id="new-ex-name" placeholder="예: 케이블 플라이"></div>
+    <div class="input-group"><label>카테고리</label>
+      <select id="new-ex-cat"></select>
+    </div>
+    <div class="input-group" style="display:flex;align-items:center;gap:8px">
+      <input type="checkbox" id="new-ex-bw" style="width:auto">
+      <label for="new-ex-bw" style="margin:0;color:var(--text)">맨몸 운동</label>
+    </div>
+    <div class="input-group"><label>설명 (선택)</label><input id="new-ex-desc" placeholder="운동 설명"></div>
+    <button class="btn btn-accent" onclick="saveCustomExercise()">추가하기</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay-pick-ex" onclick="closeOverlay('pick-ex')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <h2>운동 선택</h2>
+    <div class="search-wrap">
+      <span class="search-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </span>
+      <input id="pick-search" placeholder="운동 검색..." oninput="renderPickList()">
+    </div>
+    <div class="chips" id="pick-cats"></div>
+    <div style="height:8px"></div>
+    <div id="pick-list" style="max-height:50vh;overflow-y:auto"></div>
+  </div>
+</div>
+
+<div id="record-banner" onclick="this.style.display='none'"></div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const EXERCISES_DEFAULT = [
+  // 가슴
+  {id:1,name:'바벨 벤치프레스',cat:'가슴',bw:false,bwRatio:1,desc:''},
+  {id:2,name:'인클라인 덤벨 프레스',cat:'가슴',bw:false,bwRatio:1,desc:''},
+  {id:3,name:'디클라인 바벨 프레스',cat:'가슴',bw:false,bwRatio:1,desc:''},
+  {id:4,name:'케이블 크로스오버',cat:'가슴',bw:false,bwRatio:1,desc:''},
+  {id:5,name:'펙 덱 머신',cat:'가슴',bw:false,bwRatio:1,desc:''},
+  {id:6,name:'푸시업',cat:'가슴',bw:true,bwRatio:0.64,desc:'체중의 64% 부하'},
+  {id:7,name:'딥스',cat:'가슴',bw:true,bwRatio:0.70,desc:'체중의 70% 부하'},
+  {id:8,name:'인클라인 케이블 플라이',cat:'가슴',bw:false,bwRatio:1,desc:''},
+  // 등
+  {id:9,name:'바벨 데드리프트',cat:'등',bw:false,bwRatio:1,desc:''},
+  {id:10,name:'풀업',cat:'등',bw:true,bwRatio:0.75,desc:'체중의 75% 부하'},
+  {id:11,name:'랫 풀다운',cat:'등',bw:false,bwRatio:1,desc:''},
+  {id:12,name:'바벨 벤트오버 로우',cat:'등',bw:false,bwRatio:1,desc:''},
+  {id:13,name:'시티드 케이블 로우',cat:'등',bw:false,bwRatio:1,desc:''},
+  {id:14,name:'T바 로우',cat:'등',bw:false,bwRatio:1,desc:''},
+  {id:15,name:'덤벨 원암 로우',cat:'등',bw:false,bwRatio:1,desc:''},
+  {id:16,name:'친업',cat:'등',bw:true,bwRatio:0.75,desc:'체중의 75% 부하'},
+  // 어깨
+  {id:17,name:'바벨 오버헤드 프레스',cat:'어깨',bw:false,bwRatio:1,desc:''},
+  {id:18,name:'덤벨 레터럴 레이즈',cat:'어깨',bw:false,bwRatio:1,desc:''},
+  {id:19,name:'페이스 풀',cat:'어깨',bw:false,bwRatio:1,desc:''},
+  {id:20,name:'아놀드 프레스',cat:'어깨',bw:false,bwRatio:1,desc:''},
+  {id:21,name:'리어 델트 플라이',cat:'어깨',bw:false,bwRatio:1,desc:''},
+  {id:22,name:'업라이트 로우',cat:'어깨',bw:false,bwRatio:1,desc:''},
+  {id:23,name:'바벨 슈러그',cat:'어깨',bw:false,bwRatio:1,desc:''},
+  // 하체
+  {id:24,name:'바벨 스쿼트',cat:'하체',bw:false,bwRatio:1,desc:''},
+  {id:25,name:'레그 프레스',cat:'하체',bw:false,bwRatio:1,desc:''},
+  {id:26,name:'레그 익스텐션',cat:'하체',bw:false,bwRatio:1,desc:''},
+  {id:27,name:'레그 컬',cat:'하체',bw:false,bwRatio:1,desc:''},
+  {id:28,name:'런지',cat:'하체',bw:false,bwRatio:1,desc:''},
+  {id:29,name:'바벨 힙 쓰러스트',cat:'하체',bw:false,bwRatio:1,desc:''},
+  {id:30,name:'카프 레이즈',cat:'하체',bw:false,bwRatio:1,desc:''},
+  {id:31,name:'루마니안 데드리프트',cat:'하체',bw:false,bwRatio:1,desc:''},
+  {id:32,name:'핵 스쿼트 머신',cat:'하체',bw:false,bwRatio:1,desc:''},
+  {id:33,name:'덤벨 스텝업',cat:'하체',bw:false,bwRatio:1,desc:''},
+  {id:34,name:'글루트 브릿지',cat:'하체',bw:true,bwRatio:0.5,desc:''},
+  {id:35,name:'시시 스쿼트',cat:'하체',bw:true,bwRatio:1.0,desc:''},
+  // 팔
+  {id:36,name:'바벨 컬',cat:'팔',bw:false,bwRatio:1,desc:''},
+  {id:37,name:'해머 컬',cat:'팔',bw:false,bwRatio:1,desc:''},
+  {id:38,name:'인클라인 덤벨 컬',cat:'팔',bw:false,bwRatio:1,desc:''},
+  {id:39,name:'컨센트레이션 컬',cat:'팔',bw:false,bwRatio:1,desc:''},
+  {id:40,name:'트라이셉 푸시다운',cat:'팔',bw:false,bwRatio:1,desc:''},
+  {id:41,name:'스컬 크러셔',cat:'팔',bw:false,bwRatio:1,desc:''},
+  {id:42,name:'벤치 딥스',cat:'팔',bw:true,bwRatio:0.50,desc:'체중의 50% 부하'},
+  {id:43,name:'오버헤드 삼두 익스텐션',cat:'팔',bw:false,bwRatio:1,desc:''},
+  {id:44,name:'리버스 컬',cat:'팔',bw:false,bwRatio:1,desc:''},
+  {id:45,name:'리스트 컬',cat:'팔',bw:false,bwRatio:1,desc:''},
+  // 복근
+  {id:46,name:'크런치',cat:'복근',bw:true,bwRatio:0.3,desc:''},
+  {id:47,name:'플랭크',cat:'복근',bw:true,bwRatio:0.5,desc:''},
+  {id:48,name:'행잉 레그 레이즈',cat:'복근',bw:true,bwRatio:0.4,desc:''},
+  {id:49,name:'AB 휠',cat:'복근',bw:true,bwRatio:0.5,desc:''},
+  {id:50,name:'케이블 크런치',cat:'복근',bw:false,bwRatio:1,desc:''},
+  {id:51,name:'러시안 트위스트',cat:'복근',bw:true,bwRatio:0.3,desc:''},
+  {id:52,name:'바이시클 크런치',cat:'복근',bw:true,bwRatio:0.3,desc:''},
+  // 전신
+  {id:53,name:'케틀벨 스윙',cat:'전신',bw:false,bwRatio:1,desc:''},
+  {id:54,name:'바벨 쓰러스터',cat:'전신',bw:false,bwRatio:1,desc:''},
+  {id:55,name:'TRX 로우',cat:'전신',bw:true,bwRatio:0.7,desc:''},
+  {id:56,name:'버피',cat:'전신',bw:true,bwRatio:1.0,desc:''},
+  // 머신
+  {id:57,name:'스미스 머신 스쿼트',cat:'머신',bw:false,bwRatio:1,desc:''},
+  {id:58,name:'케이블 킥백',cat:'머신',bw:false,bwRatio:1,desc:''},
+  {id:59,name:'케이블 트라이셉 로프',cat:'머신',bw:false,bwRatio:1,desc:''},
+  {id:60,name:'체스트 플라이 머신',cat:'머신',bw:false,bwRatio:1,desc:''},
+  {id:61,name:'힙 어브덕션 머신',cat:'머신',bw:false,bwRatio:1,desc:''},
+  {id:62,name:'힙 어덕션 머신',cat:'머신',bw:false,bwRatio:1,desc:''},
+  {id:63,name:'프리처 컬 머신',cat:'머신',bw:false,bwRatio:1,desc:''},
+];
+
+const CATEGORIES = ['가슴','등','어깨','하체','팔','복근','전신','머신'];
+
+const ROUTINES = {
+  'Push':['바벨 벤치프레스','인클라인 덤벨 프레스','바벨 오버헤드 프레스','덤벨 레터럴 레이즈','트라이셉 푸시다운'],
+  'Pull':['바벨 데드리프트','풀업','바벨 벤트오버 로우','시티드 케이블 로우','바벨 컬'],
+  'Legs':['바벨 스쿼트','레그 프레스','레그 익스텐션','레그 컬','카프 레이즈'],
+  'Arms':['바벨 컬','해머 컬','트라이셉 푸시다운','스컬 크러셔','오버헤드 삼두 익스텐션'],
+  'Full Body':['바벨 스쿼트','바벨 벤치프레스','바벨 데드리프트','바벨 오버헤드 프레스','바벨 컬'],
+};
+
+const ZONE_INFO = [
+  {key:'warm', label:'워밍업', max:0.60, color:'var(--zone-warm)'},
+  {key:'fat',  label:'지방연소',max:0.70, color:'var(--zone-fat)'},
+  {key:'aero', label:'유산소', max:0.80, color:'var(--zone-aero)'},
+  {key:'ana',  label:'무산소', max:0.90, color:'var(--zone-ana)'},
+  {key:'max',  label:'최대',   max:1.00, color:'var(--zone-max)'},
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let exercises = [];          // merged default + custom
+let workout = null;          // { name, startTime, exIds:[], sets:{exId:[{w,r,extra}]} }
+let timer = { running:false, seconds:0, intervalId:null };
+let hrState = { bpm:72, intervalId:null };
+let pickCat = '전체';
+
+// localStorage keys
+const LS = {
+  custom:'gymlog_custom',
+  records:'gymlog_records',   // {exId: {vol,rm1}}
+  history:'gymlog_history',   // [{name,date,sets}]
+  profile:'gymlog_profile',   // {name,age,weight}
+};
+
+function load(key, def){ try{ return JSON.parse(localStorage.getItem(key)) ?? def }catch{return def} }
+function save(key, val){ localStorage.setItem(key, JSON.stringify(val)) }
+
+function getProfile(){ return load(LS.profile, {name:'', age:25, weight:70}) }
+function getRecords(){ return load(LS.records, {}) }
+function getHistory(){ return load(LS.history, []) }
+function getCustom(){ return load(LS.custom, []) }
+
+function maxHR(){ return 220 - getProfile().age }
+
+// ============================================================
+// EXERCISE HELPERS
+// ============================================================
+function loadExercises(){
+  const custom = getCustom();
+  const nextId = EXERCISES_DEFAULT.reduce((m,e)=>Math.max(m,e.id),0) + 1;
+  custom.forEach((c,i)=>{ if(!c.id) c.id = nextId + i });
+  exercises = [...EXERCISES_DEFAULT, ...custom];
+}
+
+function findEx(id){ return exercises.find(e=>e.id===id) }
+function findExByName(name){ return exercises.find(e=>e.name===name) }
+
+function effectiveWeight(ex, w, extra){
+  if(ex.bw){
+    const bw = getProfile().weight;
+    return parseFloat((bw * ex.bwRatio + (extra||0)).toFixed(2));
+  }
+  return parseFloat(w||0);
+}
+
+function calc1RM(w, r){ return r > 0 ? +(w * (1 + r/30)).toFixed(1) : 0 }
+function calcVol(w, r){ return +(w * r).toFixed(1) }
+
+// ============================================================
+// SVG ANIMATIONS
+// ============================================================
+const animStates = {};
+
+function getAnimType(name){
+  if(/벤치프레스|인클라인.*프레스|디클라인/.test(name)) return 'bench';
+  if(/스쿼트|레그프레스|핵 스쿼트/.test(name)) return 'squat';
+  if(/데드리프트/.test(name)) return 'deadlift';
+  if(/풀업|친업/.test(name)) return 'pullup';
+  if(/컬|해머/.test(name)) return 'curl';
+  if(/플랭크/.test(name)) return 'plank';
+  if(/딥스/.test(name)) return 'dips';
+  if(/오버헤드|숄더프레스|아놀드/.test(name)) return 'ohp';
+  if(/로우|풀다운/.test(name)) return 'row';
+  if(/런지/.test(name)) return 'lunge';
+  return 'generic';
+}
+
+function drawAnim(canvas, name){
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = W/2, cy = H/2;
+  const type = getAnimType(name);
+  const id = canvas.dataset.animId;
+
+  if(!animStates[id]) animStates[id] = {phase:0};
+  const s = animStates[id];
+  s.phase = (s.phase + 0.05) % (Math.PI * 2);
+  const p = s.phase;
+
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle = '#7F77DD';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  function line(x1,y1,x2,y2,col){
+    ctx.beginPath();
+    ctx.strokeStyle = col || '#7F77DD';
+    ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    ctx.strokeStyle = '#7F77DD';
+  }
+  function circle(x,y,r,col){
+    ctx.beginPath();
+    ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle = col || '#7F77DD';
+    ctx.fill();
+  }
+
+  if(type==='bench'){
+    const armY = cy - 5 + Math.sin(p)*8;
+    circle(cx, 14, 7);
+    line(cx,21, cx,38);
+    line(cx,28, cx-18,38); line(cx,28, cx+18,38);
+    line(cx-18,38, cx-20,armY); line(cx+18,38, cx+20,armY);
+    line(cx,38, cx-8,52); line(cx,38, cx+8,52);
+    line(cx-26,armY, cx+26,armY,'#aaa');
+  } else if(type==='squat'){
+    const d = (Math.cos(p)+1)/2;
+    const hipY = 38 + d*14;
+    circle(cx,14,7);
+    line(cx,21,cx,hipY);
+    line(cx,hipY, cx-12, hipY+16+d*8);
+    line(cx,hipY, cx+12, hipY+16+d*8);
+    line(cx-12,hipY+16+d*8, cx-8, H-6);
+    line(cx+12,hipY+16+d*8, cx+8, H-6);
+    line(cx-22,26, cx+22,26,'#aaa');
+  } else if(type==='deadlift'){
+    const lift = (Math.cos(p)+1)/2;
+    const ang = 0.5 * lift;
+    const hx = cx - Math.sin(ang)*22, hy = 40 + Math.cos(ang)*18;
+    circle(hx, hy-18, 7);
+    line(hx,hy-11, cx,hy+10);
+    line(cx,hy+10, cx-10, H-6);
+    line(cx,hy+10, cx+10, H-6);
+    line(cx-20,H-6, cx+20,H-6,'#aaa');
+    const handY = H-6 - lift*26;
+    line(hx,hy, cx-10, handY); line(hx,hy, cx+10, handY);
+  } else if(type==='pullup'){
+    const lift = (Math.cos(p)+1)/2;
+    const bodyY = 24 + lift*18;
+    line(cx-28,8, cx+28,8,'#aaa');
+    circle(cx, bodyY, 7);
+    line(cx,bodyY+7, cx,bodyY+30);
+    line(cx,bodyY+30, cx-10,H-6); line(cx,bodyY+30, cx+10,H-6);
+    line(cx-20,bodyY+2, cx-22,10); line(cx+20,bodyY+2, cx+22,10);
+  } else if(type==='curl'){
+    const c = (Math.cos(p)+1)/2;
+    circle(cx,14,7);
+    line(cx,21,cx,44);
+    line(cx,28,cx-18,40); line(cx,28,cx+18,40);
+    line(cx,44,cx-10,H-6); line(cx,44,cx+10,H-6);
+    const elbY = 46, handY = elbY - c*24;
+    line(cx+18,40, cx+20,elbY); line(cx+20,elbY, cx+16-c*6, handY);
+    circle(cx+16-c*6, handY, 5, '#aaa');
+  } else if(type==='plank'){
+    const w = Math.sin(p)*2;
+    line(12,cy+w, W-12,cy+w);
+    circle(12, cy-10+w, 8);
+    line(12,cy+w, 14,cy+16+w);
+    line(W-12,cy+w, W-10,cy+16+w);
+  } else if(type==='dips'){
+    const d = (Math.cos(p)+1)/2;
+    const bodyY = 18 + d*14;
+    line(14,8, 14,50,'#aaa'); line(W-14,8, W-14,50,'#aaa');
+    circle(cx,bodyY,7);
+    line(cx,bodyY+7, cx,bodyY+28);
+    line(cx,bodyY+28, cx-10,H-6); line(cx,bodyY+28, cx+10,H-6);
+    line(cx-16,bodyY+12, 16,22+d*6); line(cx+16,bodyY+12, W-16,22+d*6);
+  } else if(type==='ohp'){
+    const up = (Math.cos(p)+1)/2;
+    const barY = 28 - up*18;
+    circle(cx,14,7);
+    line(cx,21,cx,44);
+    line(cx,28,cx-16,36); line(cx,28,cx+16,36);
+    line(cx,44,cx-10,H-6); line(cx,44,cx+10,H-6);
+    line(cx-22,barY, cx+22,barY,'#aaa');
+    line(cx-16,36, cx-18,barY+2); line(cx+16,36, cx+18,barY+2);
+  } else if(type==='row'){
+    const pull = (Math.cos(p)+1)/2;
+    const ang = 0.3;
+    circle(cx-6,16,7);
+    line(cx-6,23, cx+4,42);
+    line(cx+4,42, cx-6,H-6); line(cx+4,42, cx+14,H-6);
+    line(cx-14,30, cx-22+pull*16, 44);
+    line(cx-2,30, cx+6+pull*2, 44);
+    line(cx-22+pull*16, 44, cx+6+pull*2,44,'#aaa');
+  } else if(type==='lunge'){
+    const lunge = (Math.cos(p)+1)/2;
+    circle(cx,14,7);
+    line(cx,21,cx,40);
+    line(cx,30,cx-14,40); line(cx,30,cx+14,40);
+    line(cx,40, cx-16, 42+lunge*12); line(cx,40, cx+10, H-6);
+    line(cx-16, 42+lunge*12, cx-18, H-6);
+  } else {
+    const bob = Math.sin(p)*4;
+    circle(cx, 14+bob, 7);
+    line(cx,21+bob, cx,44+bob);
+    line(cx,30+bob, cx-18,44+bob); line(cx,30+bob, cx+18,44+bob);
+    line(cx,44+bob, cx-10,H-6+bob); line(cx,44+bob, cx+10,H-6+bob);
+  }
+}
+
+let animIntervals = {};
+function startAnim(canvas){
+  const id = 'a'+ Date.now() + Math.random();
+  canvas.dataset.animId = id;
+  const name = canvas.dataset.exName || '';
+  animIntervals[id] = setInterval(()=>drawAnim(canvas, name), 50);
+  drawAnim(canvas, name);
+}
+function stopAllAnims(){
+  Object.values(animIntervals).forEach(clearInterval);
+  animIntervals = {};
+}
+
+function makeCanvas(exName, size=48){
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  c.dataset.exName = exName;
+  c.className = 'anim-canvas';
+  startAnim(c);
+  return c;
+}
+
+// ============================================================
+// HEART RATE SIMULATION
+// ============================================================
+function getZone(bpm){
+  const ratio = bpm / maxHR();
+  return ZONE_INFO.find(z=>ratio < z.max) || ZONE_INFO[4];
+}
+
+function startHR(){
+  if(hrState.intervalId) return;
+  hrState.intervalId = setInterval(()=>{
+    hrState.bpm = Math.max(55, Math.min(185, hrState.bpm + Math.floor(Math.random()*9)-3));
+    updateHRDisplay();
+  }, 2000);
+  updateHRDisplay();
+}
+
+function updateHRDisplay(){
+  const el = document.getElementById('hr-bpm');
+  const ringEl = document.getElementById('hr-ring-fg');
+  const zoneEl = document.getElementById('hr-zone');
+  if(!el) return;
+  const zone = getZone(hrState.bpm);
+  el.textContent = hrState.bpm;
+  el.style.color = zone.color;
+  if(ringEl){
+    const ratio = Math.min(hrState.bpm / maxHR(), 1);
+    const circum = 2 * Math.PI * 44;
+    ringEl.style.stroke = zone.color;
+    ringEl.style.strokeDasharray = `${ratio * circum * (300/360)} ${circum}`;
+  }
+  if(zoneEl){
+    zoneEl.textContent = zone.label;
+    zoneEl.style.background = zone.color + '22';
+    zoneEl.style.color = zone.color;
+  }
+  // also update profile screen if visible
+  const el2 = document.getElementById('hr-bpm2');
+  if(el2){ el2.textContent = hrState.bpm; el2.style.color = zone.color; }
+}
+
+// ============================================================
+// TIMER
+// ============================================================
+function startTimer(sec){
+  clearInterval(timer.intervalId);
+  timer.seconds = sec;
+  timer.running = true;
+  renderTimerDisplay();
+  timer.intervalId = setInterval(()=>{
+    timer.seconds--;
+    if(timer.seconds <= 0){
+      timer.seconds = 0;
+      timer.running = false;
+      clearInterval(timer.intervalId);
+    }
+    renderTimerDisplay();
+  }, 1000);
+}
+
+function stopTimer(){
+  clearInterval(timer.intervalId);
+  timer.running = false;
+  renderTimerDisplay();
+}
+
+function renderTimerDisplay(){
+  const el = document.getElementById('timer-display');
+  if(!el) return;
+  const m = Math.floor(timer.seconds/60), s = timer.seconds%60;
+  el.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  el.className = 'timer-display' + (timer.running ? ' running' : '');
+}
+
+// ============================================================
+// SCREENS
+// ============================================================
+let currentScreen = 'home';
+function showScreen(name){
+  currentScreen = name;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach((b,i)=>{
+    b.classList.toggle('active', ['home','workout','exercises','stats','profile'][i]===name);
+  });
+  const el = document.getElementById('screen-'+name);
+  if(el) el.classList.add('active');
+  stopAllAnims();
+  switch(name){
+    case 'home': renderHome(); break;
+    case 'workout': renderWorkout(); break;
+    case 'exercises': renderExercises(); break;
+    case 'stats': renderStats(); break;
+    case 'profile': renderProfile(); break;
+  }
+}
+
+// ============================================================
+// HOME SCREEN
+// ============================================================
+function renderHome(){
+  const profile = getProfile();
+  const zone = getZone(hrState.bpm);
+  const circum = 2 * Math.PI * 44;
+
+  document.getElementById('screen-home').innerHTML = `
+    <h1>💪 GymLog</h1>
+
+    <div class="card hr-wrap">
+      <div class="hr-ring-wrap">
+        <svg viewBox="0 0 110 110">
+          <circle cx="55" cy="55" r="44" fill="none" stroke="var(--bg3)" stroke-width="10"
+            stroke-dasharray="${circum * 300/360} ${circum}" stroke-dashoffset="${-circum * 30/360}"
+            stroke-linecap="round" transform="rotate(120 55 55)"/>
+          <circle id="hr-ring-fg" cx="55" cy="55" r="44" fill="none" stroke="${zone.color}" stroke-width="10"
+            stroke-dasharray="${(hrState.bpm/maxHR())*circum*300/360} ${circum}"
+            stroke-dashoffset="${-circum*30/360}"
+            stroke-linecap="round" transform="rotate(120 55 55)"
+            style="transition:stroke-dasharray .6s"/>
+        </svg>
+        <div class="hr-center">
+          <div id="hr-bpm" class="hr-bpm" style="color:${zone.color}">${hrState.bpm}</div>
+          <div class="hr-unit">bpm</div>
+        </div>
+      </div>
+      <div>
+        <div class="label">심박수</div>
+        <div id="hr-zone" class="zone-badge" style="background:${zone.color}22;color:${zone.color}">${zone.label}</div>
+        <div class="muted" style="margin-top:6px">최대: ${maxHR()} bpm</div>
+        <div class="zone-legend">
+          ${ZONE_INFO.map(z=>`<div class="zone-item"><div class="zone-dot" style="background:${z.color}"></div>${z.label}</div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    ${workout ? `
+      <button class="btn btn-green" onclick="showScreen('workout')">
+        🏋️ 진행 중: ${workout.name} →
+      </button>
+    ` : `
+      <button class="btn btn-accent" onclick="openOverlay('routine')">운동 시작</button>
+    `}
+
+    <div style="height:12px"></div>
+    <h2>루틴</h2>
+    ${Object.entries(ROUTINES).map(([name, exs])=>`
+      <div class="card-sm" style="cursor:pointer;display:flex;align-items:center;gap:12px"
+           onclick="startRoutine('${name}')">
+        <div style="flex:1">
+          <div style="font-weight:700">${name}</div>
+          <div class="muted">${exs.slice(0,3).join(', ')}</div>
+        </div>
+        <span style="color:var(--accent)">→</span>
+      </div>
+    `).join('')}
+  `;
+
+  // routine overlay list
+  document.getElementById('routine-list').innerHTML =
+    [...Object.keys(ROUTINES).map(name=>`
+      <button class="btn btn-ghost" style="margin-bottom:8px" onclick="startRoutine('${name}');closeOverlay('routine')">
+        ${name}
+      </button>
+    `), `<button class="btn btn-accent" onclick="startRoutine('자유 운동');closeOverlay('routine')">자유 운동</button>`].join('');
+}
+
+function startRoutine(name){
+  const exNames = ROUTINES[name] || [];
+  const exIds = exNames.map(n=>findExByName(n)?.id).filter(Boolean);
+  workout = { name, startTime: Date.now(), exIds, sets:{} };
+  showScreen('workout');
+}
+
+// ============================================================
+// WORKOUT SCREEN
+// ============================================================
+function renderWorkout(){
+  const el = document.getElementById('screen-workout');
+  if(!workout){
+    el.innerHTML = `
+      <h1>운동 기록</h1>
+      <div class="card" style="text-align:center;padding:40px 16px">
+        <div style="font-size:40px;margin-bottom:12px">🏋️</div>
+        <div class="muted">진행 중인 운동이 없습니다</div>
+        <div style="height:12px"></div>
+        <button class="btn btn-accent" onclick="openOverlay('routine')">운동 시작</button>
+      </div>
+    `;
+    // re-render routine overlay
+    document.getElementById('routine-list').innerHTML =
+      [...Object.keys(ROUTINES).map(name=>`
+        <button class="btn btn-ghost" style="margin-bottom:8px" onclick="startRoutine('${name}');closeOverlay('routine')">
+          ${name}
+        </button>
+      `), `<button class="btn btn-accent" onclick="startRoutine('자유 운동');closeOverlay('routine')">자유 운동</button>`].join('');
+    return;
+  }
+
+  const profile = getProfile();
+
+  el.innerHTML = `
+    <div style="display:flex;align-items:center;margin-bottom:16px">
+      <div style="flex:1">
+        <h1 style="margin:0">${workout.name}</h1>
+        <div class="muted">${new Date(workout.startTime).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})} 시작</div>
+      </div>
+      <button class="btn btn-red" style="width:auto;padding:8px 16px" onclick="finishWorkout()">완료</button>
+    </div>
+
+    <!-- TIMER -->
+    <div class="card" style="text-align:center">
+      <div class="label" style="margin-bottom:8px">휴식 타이머</div>
+      <div id="timer-display" class="timer-display ${timer.running?'running':''}">
+        ${Math.floor(timer.seconds/60)}:${(timer.seconds%60).toString().padStart(2,'0')}
+      </div>
+      <div class="timer-presets">
+        ${[[60,'1분'],[90,'1:30'],[120,'2분'],[180,'3분'],[300,'5분']].map(([s,l])=>
+          `<button class="btn btn-ghost btn-sm" onclick="startTimer(${s})">${l}</button>`
+        ).join('')}
+        ${timer.running?`<button class="btn btn-sm" style="background:var(--red);color:#fff" onclick="stopTimer()">정지</button>`:''}
+      </div>
+    </div>
+
+    <!-- EXERCISES -->
+    <div id="workout-exs"></div>
+
+    <button class="btn btn-ghost" onclick="openPickEx()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      운동 추가
+    </button>
+  `;
+
+  renderWorkoutExercises();
+}
+
+function renderWorkoutExercises(){
+  const el = document.getElementById('workout-exs');
+  if(!el || !workout) return;
+  const profile = getProfile();
+
+  el.innerHTML = workout.exIds.map(exId=>{
+    const ex = findEx(exId);
+    if(!ex) return '';
+    const sets = workout.sets[exId] || [];
+    const records = getRecords();
+    const rec = records[exId];
+
+    return `
+    <div class="workout-ex" id="wex-${exId}">
+      <div class="workout-ex-header">
+        <canvas class="anim-canvas" width="44" height="44" data-ex-name="${ex.name}" id="can-${exId}"></canvas>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:15px">${ex.name}</div>
+          <div class="muted">${ex.cat}${ex.bw?` · 맨몸 (체중×${Math.round(ex.bwRatio*100)}%)`:''}</div>
+        </div>
+        <button class="remove-ex" onclick="removeExercise(${exId})">×</button>
+      </div>
+      <div class="workout-ex-body">
+        ${sets.length>0?`
+          ${sets.map((set,i)=>{
+            const ew = effectiveWeight(ex, set.w, set.extra);
+            const rm1 = calc1RM(ew, set.r);
+            const pct = rec?.rm1 ? Math.round(rm1/rec.rm1*100) : null;
+            return `<div class="set-row">
+              <div class="set-num">${i+1}</div>
+              <div class="set-info">
+                <div>${ew}kg × ${set.r}회</div>
+                <div class="set-1rm">1RM ${rm1}kg${pct?` · ${pct}%`:''}</div>
+              </div>
+              <button class="set-del" onclick="deleteSet(${exId},${i})">🗑</button>
+            </div>`;
+          }).join('')}
+          <div class="divider"></div>
+        `:''}
+        ${ex.bw?`
+          <div class="muted" style="margin-bottom:8px">기본 부하: ${(profile.weight*ex.bwRatio).toFixed(1)}kg</div>
+          <div class="row-inputs">
+            <div class="input-group"><label>추가 무게(kg)</label>
+              <input type="number" id="extra-${exId}" value="0" min="0" step="0.5"></div>
+            <div class="input-group"><label>횟수</label>
+              <input type="number" id="reps-${exId}" value="10" min="1"></div>
+          </div>
+        `:`
+          <div class="row-inputs">
+            <div class="input-group"><label>무게(kg)</label>
+              <input type="number" id="wt-${exId}" value="${sets.length?sets[sets.length-1].w:60}" min="0" step="0.5"></div>
+            <div class="input-group"><label>횟수</label>
+              <input type="number" id="reps-${exId}" value="${sets.length?sets[sets.length-1].r:10}" min="1"></div>
+          </div>
+        `}
+        <button class="btn btn-accent" style="margin-top:4px" onclick="logSet(${exId})">
+          세트 ${sets.length+1} 완료
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+
+  // start canvases
+  workout.exIds.forEach(exId=>{
+    const c = document.getElementById(`can-${exId}`);
+    if(c) startAnim(c);
+  });
+}
+
+function logSet(exId){
+  const ex = findEx(exId);
+  if(!ex) return;
+  const repsEl = document.getElementById(`reps-${exId}`);
+  const r = parseInt(repsEl?.value) || 0;
+  if(r <= 0) return;
+
+  let w = 0, extra = 0;
+  if(ex.bw){
+    extra = parseFloat(document.getElementById(`extra-${exId}`)?.value) || 0;
+  } else {
+    w = parseFloat(document.getElementById(`wt-${exId}`)?.value) || 0;
+  }
+
+  if(!workout.sets[exId]) workout.sets[exId] = [];
+  workout.sets[exId].push({w, r, extra});
+
+  // check record
+  const ew = effectiveWeight(ex, w, extra);
+  const rm1 = calc1RM(ew, r);
+  const vol = workout.sets[exId].reduce((s,st)=>s+calcVol(effectiveWeight(ex,st.w,st.extra),st.r),0);
+  const records = getRecords();
+  const prev = records[exId] || {vol:0, rm1:0};
+  let newRec = false;
+  if(rm1 > prev.rm1 || vol > prev.vol){
+    records[exId] = {vol: Math.max(vol, prev.vol), rm1: Math.max(rm1, prev.rm1)};
+    save(LS.records, records);
+    newRec = true;
+  }
+
+  if(newRec){
+    const banner = document.getElementById('record-banner');
+    banner.textContent = `🏆 신기록! ${ex.name}`;
+    banner.style.display = 'block';
+    setTimeout(()=>banner.style.display='none', 3000);
+  }
+
+  startTimer(90);
+  renderWorkoutExercises();
+}
+
+function deleteSet(exId, idx){
+  if(!workout.sets[exId]) return;
+  workout.sets[exId].splice(idx, 1);
+  renderWorkoutExercises();
+}
+
+function removeExercise(exId){
+  workout.exIds = workout.exIds.filter(id=>id!==exId);
+  delete workout.sets[exId];
+  renderWorkoutExercises();
+}
+
+function finishWorkout(){
+  if(!workout) return;
+  const history = getHistory();
+  history.unshift({
+    name: workout.name,
+    date: workout.startTime,
+    duration: Math.round((Date.now()-workout.startTime)/60000),
+    sets: workout.sets,
+  });
+  history.splice(50); // keep last 50
+  save(LS.history, history);
+  workout = null;
+  stopTimer();
+  showScreen('home');
+}
+
+// ============================================================
+// EXERCISE DB SCREEN
+// ============================================================
+let exFilter = { cat:'전체', query:'' };
+
+function renderExercises(){
+  const el = document.getElementById('screen-exercises');
+  el.innerHTML = `
+    <div style="display:flex;align-items:center;margin-bottom:12px">
+      <h1 style="margin:0;flex:1">운동 DB</h1>
+      <button class="btn btn-accent btn-sm" onclick="openOverlay('add-ex')">+ 추가</button>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </span>
+      <input placeholder="운동 검색..." oninput="exFilter.query=this.value;renderExList()" value="${exFilter.query}">
+    </div>
+    <div class="chips" id="ex-cats">
+      ${['전체',...CATEGORIES].map(c=>`
+        <div class="chip${exFilter.cat===c?' active':''}" onclick="exFilter.cat='${c}';renderExCats();renderExList()">${c}</div>
+      `).join('')}
+    </div>
+    <div style="height:8px"></div>
+    <div id="ex-list"></div>
+  `;
+  renderExList();
+  // populate add-ex category select
+  const catSel = document.getElementById('new-ex-cat');
+  catSel.innerHTML = CATEGORIES.map(c=>`<option>${c}</option>`).join('');
+}
+
+function renderExCats(){
+  document.querySelectorAll('#ex-cats .chip').forEach(c=>{
+    c.classList.toggle('active', c.textContent===exFilter.cat);
+  });
+}
+
+function renderExList(){
+  const q = exFilter.query.toLowerCase();
+  const filtered = exercises.filter(e=>
+    (exFilter.cat==='전체' || e.cat===exFilter.cat) &&
+    (!q || e.name.toLowerCase().includes(q))
+  );
+  const el = document.getElementById('ex-list');
+  if(!el) return;
+  el.innerHTML = filtered.map(ex=>`
+    <div class="ex-item">
+      <canvas class="anim-canvas" width="44" height="44" data-ex-name="${ex.name}" id="excan-${ex.id}"></canvas>
+      <div class="ex-info">
+        <div class="ex-name">${ex.name}</div>
+        <div class="ex-cat">${ex.cat}${ex.desc?' · '+ex.desc:''}</div>
+      </div>
+      ${ex.bw?`<span class="badge badge-accent">맨몸</span>`:''}
+      ${ex.id>63?`<button onclick="deleteCustomEx(${ex.id})" style="background:none;border:none;color:var(--red);font-size:18px;cursor:pointer;padding:4px">🗑</button>`:''}
+    </div>
+  `).join('');
+
+  filtered.forEach(ex=>{
+    const c = document.getElementById(`excan-${ex.id}`);
+    if(c) startAnim(c);
+  });
+}
+
+function saveCustomExercise(){
+  const name = document.getElementById('new-ex-name').value.trim();
+  const cat = document.getElementById('new-ex-cat').value;
+  const bw = document.getElementById('new-ex-bw').checked;
+  const desc = document.getElementById('new-ex-desc').value.trim();
+  if(!name) return;
+  const custom = getCustom();
+  const maxId = exercises.reduce((m,e)=>Math.max(m,e.id),0);
+  custom.push({id:maxId+1, name, cat, bw, bwRatio:bw?0.7:1, desc, custom:true});
+  save(LS.custom, custom);
+  loadExercises();
+  closeOverlay('add-ex');
+  document.getElementById('new-ex-name').value='';
+  document.getElementById('new-ex-desc').value='';
+  renderExList();
+}
+
+function deleteCustomEx(id){
+  const custom = getCustom().filter(e=>e.id!==id);
+  save(LS.custom, custom);
+  loadExercises();
+  renderExList();
+}
+
+// ============================================================
+// PICK EXERCISE (for workout add)
+// ============================================================
+let pickCatFilter = '전체';
+function openPickEx(){
+  pickCatFilter = '전체';
+  document.getElementById('pick-search').value = '';
+  renderPickCats();
+  renderPickList();
+  openOverlay('pick-ex');
+}
+
+function renderPickCats(){
+  document.getElementById('pick-cats').innerHTML =
+    ['전체',...CATEGORIES].map(c=>`
+      <div class="chip${pickCatFilter===c?' active':''}" onclick="pickCatFilter='${c}';renderPickCats();renderPickList()">${c}</div>
+    `).join('');
+}
+
+function renderPickList(){
+  const q = document.getElementById('pick-search')?.value.toLowerCase() || '';
+  const filtered = exercises.filter(e=>
+    (pickCatFilter==='전체'||e.cat===pickCatFilter) &&
+    (!q||e.name.toLowerCase().includes(q))
+  );
+  document.getElementById('pick-list').innerHTML = filtered.map(ex=>`
+    <div class="ex-item" onclick="addExToWorkout(${ex.id})" style="cursor:pointer">
+      <div class="ex-info">
+        <div class="ex-name">${ex.name}</div>
+        <div class="ex-cat">${ex.cat}</div>
+      </div>
+      ${ex.bw?`<span class="badge badge-accent">맨몸</span>`:''}
+    </div>
+  `).join('');
+}
+
+function addExToWorkout(exId){
+  if(!workout) return;
+  if(!workout.exIds.includes(exId)) workout.exIds.push(exId);
+  closeOverlay('pick-ex');
+  renderWorkoutExercises();
+}
+
+// ============================================================
+// STATS SCREEN
+// ============================================================
+function renderStats(){
+  const history = getHistory();
+  const records = getRecords();
+  const el = document.getElementById('screen-stats');
+
+  // weekly volume (last 7 days)
+  const now = Date.now();
+  const dayMs = 86400000;
+  const weekData = Array.from({length:7},(_,i)=>{
+    const d = new Date(now - (6-i)*dayMs);
+    const label = `${d.getMonth()+1}/${d.getDate()}`;
+    const dayStart = new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+    const vol = history.filter(h=>h.date>=dayStart && h.date<dayStart+dayMs)
+      .reduce((sum,h)=>{
+        return sum + Object.entries(h.sets||{}).reduce((s,[exId,sets])=>{
+          const ex = findEx(parseInt(exId));
+          return s + (sets||[]).reduce((ss,st)=>ss+calcVol(effectiveWeight(ex,st.w,st.extra),st.r),0);
+        },0);
+      },0);
+    return {label, vol};
+  });
+  const maxVol = Math.max(...weekData.map(d=>d.vol), 1);
+
+  // top records
+  const recEntries = Object.entries(records)
+    .map(([id,r])=>({ex:findEx(parseInt(id)), ...r}))
+    .filter(r=>r.ex)
+    .sort((a,b)=>b.rm1-a.rm1)
+    .slice(0,6);
+
+  el.innerHTML = `
+    <h1>통계</h1>
+
+    <div class="card">
+      <h3>주간 볼륨</h3>
+      <div class="bar-chart">
+        ${weekData.map(d=>`
+          <div class="bar-col">
+            <div class="bar" style="height:${d.vol>0?(d.vol/maxVol*80+4):4}px"></div>
+            <div class="bar-label">${d.label}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>개인 기록 (1RM)</h3>
+      ${recEntries.length===0?'<div class="muted">운동 기록이 없습니다</div>':
+        recEntries.map(r=>`
+          <div style="margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+              <div style="font-weight:600;font-size:14px">${r.ex.name}</div>
+              <div style="color:var(--green);font-weight:700">${r.rm1}kg</div>
+            </div>
+            <div class="progress">
+              <div class="progress-fill" style="width:${Math.min(r.rm1/200*100,100)}%"></div>
+            </div>
+          </div>
+        `).join('')
+      }
+    </div>
+
+    <div class="card">
+      <h3>최근 운동</h3>
+      ${history.length===0?'<div class="muted">운동 기록이 없습니다</div>':
+        history.slice(0,10).map(h=>`
+          <div class="set-row">
+            <div style="flex:1">
+              <div style="font-weight:600">${h.name}</div>
+              <div class="muted">${new Date(h.date).toLocaleDateString('ko-KR')} · ${h.duration||0}분</div>
+            </div>
+          </div>
+        `).join('')
+      }
+    </div>
+  `;
+}
+
+// ============================================================
+// PROFILE SCREEN
+// ============================================================
+function renderProfile(){
+  const profile = getProfile();
+  const zone = getZone(hrState.bpm);
+  const circum = 2*Math.PI*44;
+
+  document.getElementById('screen-profile').innerHTML = `
+    <h1>프로필</h1>
+
+    <div class="card" style="text-align:center">
+      <div class="label" style="margin-bottom:12px">실시간 심박수</div>
+      <div style="display:inline-block;position:relative;width:130px;height:130px">
+        <svg width="130" height="130" viewBox="0 0 130 130">
+          <circle cx="65" cy="65" r="52" fill="none" stroke="var(--bg3)" stroke-width="12"
+            stroke-dasharray="${circum*300/360*52/44} ${circum*52/44}"
+            stroke-dashoffset="${-circum*52/44*30/360}"
+            stroke-linecap="round" transform="rotate(120 65 65)"/>
+          <circle cx="65" cy="65" r="52" fill="none" stroke="${zone.color}" stroke-width="12"
+            stroke-dasharray="${(hrState.bpm/maxHR())*circum*300/360*52/44} ${circum*52/44}"
+            stroke-dashoffset="${-circum*52/44*30/360}"
+            stroke-linecap="round" transform="rotate(120 65 65)"/>
+        </svg>
+        <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center">
+          <div id="hr-bpm2" style="font-size:32px;font-weight:800;color:${zone.color}">${hrState.bpm}</div>
+          <div class="hr-unit">bpm</div>
+        </div>
+      </div>
+      <div class="muted" style="margin-top:8px">최대 심박수: ${maxHR()} bpm (220 - ${profile.age}세)</div>
+    </div>
+
+    <div class="card">
+      <h3>내 정보</h3>
+      <div class="input-group"><label>이름</label>
+        <input id="p-name" value="${profile.name}" placeholder="이름 입력"></div>
+      <div class="input-group"><label>나이</label>
+        <input id="p-age" type="number" value="${profile.age}" min="10" max="80"></div>
+      <div class="input-group"><label>체중 (kg)</label>
+        <input id="p-weight" type="number" value="${profile.weight}" min="30" max="200" step="0.1"></div>
+      <button class="btn btn-accent" onclick="saveProfile()">저장</button>
+    </div>
+
+    <div class="card">
+      <h3>스마트워치 연동</h3>
+      <div class="muted" style="line-height:1.6">
+        현재 심박수는 시뮬레이션 데이터입니다.<br>
+        Wear OS 스마트워치와 Web Bluetooth API 연동 준비 중입니다.
+      </div>
+      <div style="background:var(--amber)22;border-radius:8px;padding:10px;margin-top:10px">
+        <code style="color:var(--amber);font-size:12px">Heart Rate UUID: 0x180D</code>
+      </div>
+    </div>
+  `;
+}
+
+function saveProfile(){
+  const name = document.getElementById('p-name').value.trim();
+  const age = parseInt(document.getElementById('p-age').value)||25;
+  const weight = parseFloat(document.getElementById('p-weight').value)||70;
+  save(LS.profile, {name, age, weight});
+  renderProfile();
+}
+
+// ============================================================
+// OVERLAYS
+// ============================================================
+function openOverlay(name){ document.getElementById('overlay-'+name).classList.add('show') }
+function closeOverlay(name){ document.getElementById('overlay-'+name).classList.remove('show') }
+
+// ============================================================
+// INIT
+// ============================================================
+function init(){
+  loadExercises();
+  startHR();
+
+  // PWA install prompt
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+
+  renderHome();
+}
+
+init();
+</script>
+</body>
+</html>
